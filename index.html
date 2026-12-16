@@ -140,40 +140,13 @@ function deal(level){
  order.forEach((t,i)=>t.k=seq[i])
  return {level,a,tray:[],total:a.length,nextId:0,stash:[],out:1,undo:1,mix:1,revive:1,prev:null,solution:order.map(t=>t.id)}
 }
-</script><script>/* Original 8-bar loop. Render once, then let the audio clock repeat it. */
-function islandLoop(ctx){
- const rate=24000,step=rate/4,buf=ctx.createBuffer(1,step*64,rate),a=buf.getChannelData(0)
- const tau=2*Math.PI,sin=Math.sin
- function note(i,midi,len,vol,type){
-  const f=440*2**((midi-69)/12),n=Math.round(len*step)
-  for(let j=0;j<n;j++){
-   const t=j/rate,p=t*tau*f,u=j/n
-   let v=sin(p)
-   if(type==='bell')v+=.37*sin(2*p+.8*sin(3*p))+.13*sin(4*p)
-   if(type==='bass')v+=.23*sin(2*p)
-   if(type==='kick')v=sin(tau*(49*t+2.4*(1-Math.exp(-38*t))))
-   if(type==='hat')v=2*Math.random()-1
-   const env=Math.min(1,j/90)*(1-u)**(type==='bass'?1:3)
-   a[(i*step+j)%a.length]+=vol*v*env
-  }
- }
- const melody=[[76,0,79,81,0,79,74,0],[72,0,76,0,79,76,0,72],
- [74,0,77,79,0,74,71,0],[72,0,0,67,72,0,74,0],
- [76,0,79,84,0,81,79,0],[77,76,0,72,0,69,72,0],
- [74,0,79,0,83,81,79,77],[76,0,72,0,67,0,71,74]]
- const chords=[[45,60,64,69],[41,60,65,69],[43,59,62,67],[36,60,64,67]]
- melody.forEach((bar,b)=>bar.forEach((m,j)=>{
-  const i=b*8+j,[root,...chord]=chords[b%4]
-  if(j%2===0)note(i,36,.82,.25,'kick')
-  else note(i,80,.27,.038,'hat')
-  if(j===2||j===6)note(i,80,.53,.062,'hat')
-  if([0,3,4,6].includes(j))note(i,root+(j===3?12:0),1.12,.19,'bass')
-  if(j===1||j===5)chord.forEach(k=>note(i,k,.79,.045,'bell'))
-  if(m)note(i,m,1.56,.145,'bell')
- }))
- return buf
-}
-let ctx,master,loop,muted=false
+</script><script>// Stream the full recording. Web Audio still handles short tile effects.
+const track=new Audio()
+track.preload='metadata'
+track.loop=true
+track.volume=.55
+track.src='island-track.mp3'
+let ctx,master,muted=false,started=false
 try{muted=localStorage.getItem('reef-muted')==='1'}catch{}
 function soundLabel(){
  $('sound').setAttribute('aria-label',muted?'播放音乐':'关闭音乐')
@@ -182,12 +155,13 @@ function soundLabel(){
 }
 function wakeMusic(){
  if(muted||document.hidden)return
+ started=true
+ if(track.paused)track.play().catch(()=>{})
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio)return
  if(!ctx){
   ctx=new Audio()
   master=ctx.createGain();master.gain.value=.63;master.connect(ctx.destination)
-  loop=ctx.createBufferSource();loop.buffer=islandLoop(ctx);loop.loop=true;loop.connect(master);loop.start()
  }
  if(ctx.state!=='running')ctx.resume().catch(()=>{})
 }
@@ -204,11 +178,17 @@ $('sound').onclick=()=>{
  muted=!muted
  try{localStorage.setItem('reef-muted',muted?'1':'0')}catch{}
  soundLabel()
- if(muted)ctx?.suspend();else wakeMusic()
+ if(muted)pauseMusic();else wakeMusic()
 }
 soundLabel()
 document.addEventListener('click',e=>{if(!e.target.closest('#sound'))wakeMusic()},true)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)ctx?.suspend();else if(ctx)wakeMusic()})
+function pauseMusic(){
+ track.pause()
+ ctx?.suspend()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseMusic();else if(started)wakeMusic()})
+window.addEventListener('pagehide',pauseMusic)
+window.addEventListener('pageshow',()=>{if(started)wakeMusic()})
 </script><script>let s,key='reef-v3'
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
