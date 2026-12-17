@@ -177,6 +177,16 @@ function installFaces(){
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const open=(a,t)=>!a.some(u=>u.z>t.z&&Math.abs(u.x-t.x)<1&&Math.abs(u.y-t.y)<1)
+// Move ten existing cards directly beneath the ten central top cards.
+function alignCentralPairs(cards){
+ for(const card of cards){
+  if(card.z===14&&(card.x===2||card.x===3)&&card.y>=1.5&&card.y<=5.5){
+   card.x+=.5
+   card.y+=.5
+   card.z=15
+  }
+ }
+}
 function deal(level){
  let a=[],add=(n,x,y,z)=>{for(let i=0;i<n*n;i++)a.push({x:x+i%n,y:y+Math.floor(i/n),z,id:a.length})}
  if(level===1)add(3,1.5,1.5,0)
@@ -204,6 +214,7 @@ function deal(level){
   }
   for(const x of [.5,1.5,3,4.5,5.5])put(x,8,16)
  }
+ if(level===2)alignCentralPairs(a)
  // Build a legal sequence by removing only exposed tiles.
  let free=[],below=[],blocked=[],order=[]
  for(const t of a){
@@ -284,6 +295,10 @@ window.addEventListener('pagehide',pauseMusic)
 window.addEventListener('pageshow',()=>{if(started)wakeMusic()})
 </script><script>let s,key='reef-v3'
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
+if(s?.level===2){
+ alignCentralPairs(s.a)
+ if(s.prev?.a)alignCentralPairs(s.prev.a)
+}
 // Old saves had one life. Preserve whether it was spent.
 if(s&&!s.reviveVersion){s.revive+=2;s.reviveVersion=2}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
