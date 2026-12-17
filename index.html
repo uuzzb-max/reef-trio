@@ -80,6 +80,7 @@ article input:focus{outline:2px solid #12627b;outline-offset:1px}
 article small{display:block;margin-top:12px;font-weight:500;color:#934925}
 #cover.quiz{align-items:start;padding-top:calc(env(safe-area-inset-top) + 10px)}
 @media(max-height:600px){#stash.rows button{width:28px}#stash.rows{gap:5px}}
+.next-blind{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:68%;aspect-ratio:1;display:grid;place-items:center;background:#d6ece6;border:1.5px solid #355e61;border-radius:15%;pointer-events:none}.next-blind::before{content:"下一张";position:absolute;bottom:100%;background:#24545b;color:white;font:600 10px/1.3 system-ui;white-space:nowrap;padding:0 3px;border-radius:3px}
 </style>
 <main><header><button aria-label="重开" id="reset"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1yb3RhdGUtY2N3IgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4IiAvPgogIDxwYXRoIGQ9Ik0zIDN2NWg1IiAvPgo8L3N2Zz4K"></button><h1>羊了个羊</h1><button id="sound"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS12b2x1bWUtMiIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTExIDQuNzAyYS43MDUuNzA1IDAgMCAwLTEuMjAzLS40OThMNi40MTMgNy41ODdBMS40IDEuNCAwIDAgMSA1LjQxNiA4SDNhMSAxIDAgMCAwLTEgMXY2YTEgMSAwIDAgMCAxIDFoMi40MTZhMS40IDEuNCAwIDAgMSAuOTk3LjQxM2wzLjM4MyAzLjM4NEEuNzA1LjcwNSAwIDAgMCAxMSAxOS4yOTh6IiAvPgogIDxwYXRoIGQ9Ik0xNiA5YTUgNSAwIDAgMSAwIDYiIC8+CiAgPHBhdGggZD0iTTE5LjM2NCAxOC4zNjRhOSA5IDAgMCAwIDAtMTIuNzI4IiAvPgo8L3N2Zz4K"><img hidden src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS12b2x1bWUteCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTExIDQuNzAyYS43LjcgMCAwIDAtMS4yMDMtLjQ5OEw2LjQxMyA3LjU4N0ExLjQgMS40IDAgMCAxIDUuNDE2IDhIM2ExIDEgMCAwIDAtMSAxdjZhMSAxIDAgMCAwIDEgMWgyLjQxNmExLjQgMS40IDAgMCAxIC45OTcuNDEzbDMuMzgzIDMuMzg0QS43LjcgMCAwIDAgMTEgMTkuMjk4eiIgLz4KICA8cGF0aCBkPSJtMTYuNSAxNC41IDUtNSIgLz4KICA8cGF0aCBkPSJtMTYuNSA5LjUgNSA1IiAvPgo8L3N2Zz4K"></button><button id="help" aria-label="玩法"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1jaXJjbGUtaGVscCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTkgOS41YTMgMi41IDAgMCAxIDYgMGMwIDItMiAyLTMgMy41IiAvPgogIDxwYXRoIGQ9Ik0xMiAxN2guMDEiIC8+Cjwvc3ZnPgo="></button></header>
 <section><span id="stage"></span><progress id="bar"></progress><span id="score"></span></section>
@@ -297,6 +298,29 @@ function modal(title,body,items){
 const back=['继续游戏',()=>{}],retry=()=>start(s.level)
 $('reset').onclick=()=>modal('重新发牌？','本关的进度将清空，道具次数会恢复。',[['重玩本关',retry],back])
 $('help').onclick=()=>modal('怎么玩？','点亮色牌放进下方七格槽。相同的三张会自动消除，搬开上层牌就能解锁下层。槽满就输了。<br><br>移出将槽内最左三张放在暂存区，点击可取回。撤回可还原上一步取牌。洗牌只打乱场上图案。每种道具每关一次。<br><br>每关可复活三次，每次暂存三张。第一次直接复活，后两次答对才能复活，答错本局结束。',[back])
+function showNextBlindCards(cards){
+ const board=$('board')
+ board.querySelectorAll('.next-blind').forEach(el=>el.remove())
+ const stacks=new Map()
+ for(const card of cards){
+  if(!card.blind)continue
+  if(!stacks.has(card.x))stacks.set(card.x,[])
+  stacks.get(card.x).push(card)
+ }
+ for(const stack of stacks.values()){
+  if(stack.length<2)continue
+  stack.sort((a,b)=>b.z-a.z)
+  const [top,next]=stack
+  const button=board.querySelector('[data-id="'+top.id+'"]')
+  if(!button||button.disabled)continue
+  const preview=document.createElement('span')
+  preview.className='next-blind'
+  preview.setAttribute('aria-hidden','true')
+  preview.innerHTML=icon(next.k)
+  button.setAttribute('aria-label',names[top.k]+'，下一张是'+names[next.k])
+  button.append(preview)
+ }
+}
 function render(msg='点击亮色牌，凑齐三张就消除',move=null){
  let {a,tray,total,level}=s
  $('stage').textContent='第 '+level+' / 2 关'
@@ -316,6 +340,7 @@ function render(msg='点击亮色牌，凑齐三张就消除',move=null){
    }
   }
  }else $('board').innerHTML=a.map(t=>'<button aria-label="'+names[t.k]+'" class="tile '+(t.blind?'blind':'')+'" style="left:'+pos(t.x,7)+'%;top:'+pos(t.y,9)+'%;z-index:'+t.z+'" data-id="'+t.id+'" '+(open(a,t)?'':'disabled')+'>'+icon(t.k)+'</button>').join('')
+ if(level===2)showNextBlindCards(a)
  const rack=$('tray')
  if(!move){
   rack.innerHTML=Array.from({length:7},(_,i)=>'<div class="slot"></div>').join('')
