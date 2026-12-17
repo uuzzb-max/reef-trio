@@ -176,13 +176,20 @@ function installFaces(){
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const open=(a,t)=>!a.some(u=>u.z>t.z&&Math.abs(u.x-t.x)<1&&Math.abs(u.y-t.y)<1)
-// Move ten existing cards directly beneath the ten central top cards.
-function alignCentralPairs(cards){
+// Alternate half-tile offsets so each covered face remains partly visible.
+function staggerBoard(cards){
  for(const card of cards){
-  if(card.z===14&&(card.x===2||card.x===3)&&card.y>=1.5&&card.y<=5.5){
-   card.x+=.5
-   card.y+=.5
-   card.z=15
+  const {x,y,z}=card
+  if(z===15&&(x===2.5||x===3.5)){
+   // Restore the continuous lower grid in saved games.
+   Object.assign(card,{x:x-.5,y:y-.5,z:14})
+  }
+  if(z!==16)continue
+  if((x===2.5||x===3.5)&&y>=2&&y<=6){
+   if(y%2===0)Object.assign(card,{x:x===2.5?2:4,y:y/2+2,z:0})
+  }else if((x===1||x===5)&&y>=2.5&&y<=6.5){
+   if(y===3.5||y===5.5)Object.assign(card,{x:x===1?2.5:3.5,y:y===3.5?2:6,z:0})
+   else Object.assign(card,{x:x===1?1.5:4.5,y:y-.5})
   }
  }
 }
@@ -213,7 +220,7 @@ function deal(level){
   }
   for(const x of [.5,1.5,3,4.5,5.5])put(x,8,16)
  }
- if(level===2)alignCentralPairs(a)
+ if(level===2)staggerBoard(a)
  // Build a legal sequence by removing only exposed tiles.
  let free=[],below=[],blocked=[],order=[]
  for(const t of a){
@@ -295,8 +302,8 @@ window.addEventListener('pageshow',()=>{if(started)wakeMusic()})
 </script><script>let s,key='reef-v3'
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
 if(s?.level===2){
- alignCentralPairs(s.a)
- if(s.prev?.a)alignCentralPairs(s.prev.a)
+ staggerBoard(s.a)
+ if(s.prev?.a)staggerBoard(s.prev.a)
 }
 // Old saves had one life. Preserve whether it was spent.
 if(s&&!s.reviveVersion){s.revive+=2;s.reviveVersion=2}
