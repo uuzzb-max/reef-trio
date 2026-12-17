@@ -340,7 +340,7 @@ function render(msg='点击亮色牌，凑齐三张就消除',move=null){
  fit()
  for(let k of ['out','undo','mix']){$(k).disabled=!s[k]||(k==='out'&&tray.length<3)||(k==='mix'&&new Set(a.map(t=>t.k)).size<2)||(k==='undo'&&!s.prev);$(k).querySelector('b').textContent=s[k]}
  save()
- if(!a.length&&!s.stash.length&&!tray.length)modal(level===2?'全岛探索完成！':'第 '+level+' 关完成！','成功消除了 '+total+' 张牌。'+(level===1?'下一关有 240 张牌，先拆中间，留些边牌备用。':'')+'',[[level===2?'从头再玩':'下一关',()=>start(level%2+1)],['重玩本关',retry]])
+ if(!a.length&&!s.stash.length&&!tray.length)modal(level===2?'恭喜你这么牛逼呀':'第 '+level+' 关完成！','成功消除了 '+total+' 张牌。'+(level===1?'下一关有 240 张牌，先拆中间，留些边牌备用。':'')+'',[[level===2?'从头再玩':'下一关',()=>start(level%2+1)],['重玩本关',retry]])
  else if(tray.length===7)offerRevival()
 }
 function offerRevival(){
@@ -485,7 +485,30 @@ function animateMove({source,dest,match,before,cleared,moved,revealed}){
 $('board').onclick=e=>{let b=e.target.closest('button');if(b)take(+b.dataset.id)}
 function undo(){if(!s.undo||!s.prev)return;Object.assign(s,s.prev);s.prev=null;s.undo--;render('已撤回上一步')}
 $('undo').onclick=undo
-$('mix').onclick=()=>{let ks=shuffle(s.a.map(t=>t.k));if(ks.every((k,i)=>k===s.a[i].k))ks.push(ks.shift());s.a=s.a.map((t,i)=>({...t,k:ks[i]}));s.mix--;s.prev=null;render('已重新洗牌，槽内的牌保持不变')}
+$('mix').onclick=async()=>{
+ if(!s.mix||$('mix').disabled)return
+ const board=$('board'),main=board.closest('main')
+ const keys=shuffle(s.a.map(t=>t.k))
+ if(keys.every((k,i)=>k===s.a[i].k))keys.push(keys.shift())
+ const motion=board.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const cards=()=>Array.from(board.children).filter(el=>!el.disabled)
+ const stack=(el,i)=>{
+  const area=board.getBoundingClientRect(),r=el.getBoundingClientRect()
+  const side=i%2?1:-1
+  const x=area.left+area.width/2-r.left-r.width/2+side*r.width*.3
+  const y=area.top+area.height/2-r.top-r.height/2
+  return 'translate('+x+'px,'+y+'px) rotate('+side*9+'deg) scale(.85)'
+ }
+ main.inert=true
+ $('mix').disabled=true
+ try{
+  if(motion)await Promise.all(cards().map((el,i)=>el.animate([{transform:'none'},{transform:stack(el,i)}],{duration:230,easing:'ease-in-out',fill:'forwards'}).finished))
+  s.a=s.a.map((t,i)=>({...t,k:keys[i]}))
+  s.mix--;s.prev=null
+  render('已重新洗牌，槽内的牌保持不变')
+  if(motion)await Promise.all(cards().map((el,i)=>el.animate([{transform:stack(el,i)},{transform:'none'}],{duration:310,delay:(i%4)*15,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'}).finished))
+ }finally{main.inert=false}
+}
 function fit(){
  const main=document.querySelector('main'),css=getComputedStyle(main)
  let h=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom)-(s.stash.length?6:5)*parseFloat(css.gap)-32
