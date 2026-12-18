@@ -176,53 +176,72 @@ function installFaces(){
 }
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const open=(a,t)=>!a.some(u=>u.z>t.z&&Math.abs(u.x-t.x)<1&&Math.abs(u.y-t.y)<1)
-// Alternate half-tile offsets so each covered face remains partly visible.
-function staggerBoard(cards){
- for(const card of cards){
-  const {x,y,z}=card
-  // Layer 14 starts on half rows. Align layer 13 to whole rows, including saved deals.
-  if(z===13)card.y=Math.ceil(y)
-  if(z===15&&(x===2.5||x===3.5)){
-   // Restore the continuous lower grid in saved games.
-   Object.assign(card,{x:x-.5,y:y-.5,z:14})
-  }
-  if(z!==16)continue
-  if((x===2.5||x===3.5)&&y>=2&&y<=6){
-   if(y%2===0)Object.assign(card,{x:x===2.5?2:4,y:y/2+2,z:0})
-  }else if((x===1||x===5)&&y>=2.5&&y<=6.5){
-   if(y===3.5||y===5.5)Object.assign(card,{x:x===1?2.5:3.5,y:y===3.5?2:6,z:0})
-   else Object.assign(card,{x:x===1?1.5:4.5,y:y-.5})
-  }
+// Ordinary tiles alternate between two half-cell grids. Keep the existing IDs
+// for the outer ring and blind piles so saved games and undo use the same slots.
+function secondBoard(){
+ const slots=[]
+ function put(id,x,y,z,blind=false){slots[id]={id,x,y,z,blind}}
+ for(const [i,x] of [.5,5.5].entries())put(181+i,x,4,15)
+ for(const [i,x] of [.5,2.5,3.5,5.5].entries())put(183+i,x,0,16)
+ for(let side=0;side<2;side++){
+  const inner=1.5+side*3
+  put(187+side,inner,1,16)
+  for(let row=0;row<2;row++)put(190+5*side+2*row,2.5+side,3+2*row,16)
+  for(let row=0;row<3;row++)put(199+5*side+2*row,inner,2+2*row,16)
+  const edge=209+13*side
+  for(let row=0;row<3;row++)put(edge+row,6*side,4.5+row,16)
+  for(let i=0;i<10;i++)put(edge+3+i,6*side,1.5+i/8,17+i,true)
  }
-}
-function deal(level){
- let a=[],add=(n,x,y,z)=>{for(let i=0;i<n*n;i++)a.push({x:x+i%n,y:y+Math.floor(i/n),z,id:a.length})}
- if(level===1)add(3,1.5,1.5,0)
- else{
-  // Seven columns, half-tile offsets, two independent face-down stacks.
-  const put=(x,y,z,blind=false)=>a.push({x,y,z,blind,id:a.length})
-  // Offset the buried rows so that adjacent tiles share blockers.
-  put(3,3,0)
-  for(let z=1;z<=13;z++){
-   const inset=z%2===0
-   for(let row=0;row<(inset?3:4);row++){
-    for(let col=0;col<3;col++)put(col+(inset?(z%4?1.5:2.5):2),row+(inset?3:2.5),z)
+ for(const [i,x] of [.5,1.5,3,4.5,5.5].entries())put(235+i,x,8,16)
+ let id=0
+ function place(x,y,z){
+  while(slots[id])id++
+  put(id++,x,y,z)
+ }
+ for(let z=0;z<=14;z++){
+  const inset=z%2
+  const first=z===14?0:1
+  const last=z===14?7:6-inset
+  for(let row=first;row<=last;row++){
+   for(let col=1;col<=5-inset;col++){
+    if((col+row)%2)continue
+    // This corner has no diagonal neighbour on the inset grid.
+    if(z<14&&col===5&&row===1)continue
+    place(col+inset/2,row+.5+inset/2,z)
    }
   }
-  for(let y=.5;y<=6.5;y++)for(let x=1;x<=5;x++)put(x,y,14)
-  for(let x=0;x<=6;x++)put(x,7.5,14)
-  for(const x of [.5,5.5])put(x,4,15)
-  for(const x of [.5,2.5,3.5,5.5])put(x,0,16)
-  for(const x of [1.5,4.5])put(x,1,16)
-  for(const x of [2.5,3.5])for(let y=2;y<=6;y++)put(x,y,16)
-  for(const x of [1,5])for(let y=2.5;y<=6.5;y++)put(x,y,16)
-  for(const x of [0,6]){
-   for(let y=4.5;y<=6.5;y++)put(x,y,16)
-   for(let i=0;i<10;i++)put(x,1.5+i/8,17+i,true)
-  }
-  for(const x of [.5,1.5,3,4.5,5.5])put(x,8,16)
  }
- if(level===2)staggerBoard(a)
+ place(0,7.5,14)
+ place(6,7.5,14)
+ place(3,.5,14)
+ return slots
+}
+function migrateBoard(state){
+ const slots=secondBoard()
+ const remaining=state.a.filter(t=>!t.blind)
+ const used=new Set(remaining.map(t=>t.id))
+ const positions=slots.filter(t=>!t.blind).sort((a,b)=>a.z-b.z)
+ // Old partial saves can have holes under an occupied position.
+ const hasGap=positions.some(lower=>!used.has(lower.id)&&remaining.some(t=>!open([slots[t.id]],lower)))
+ const mapping=new Map()
+ if(hasGap){
+  remaining.slice().sort((a,b)=>a.z-b.z).forEach((t,i)=>mapping.set(t.id,positions[i]))
+  for(const t of state.prev?.a||[]){
+   if(!t.blind&&!used.has(t.id))mapping.set(t.id,positions[remaining.length])
+  }
+ }
+ for(const cards of [state.a,state.prev?.a||[]]){
+  for(const t of cards){
+   if(!t.blind)Object.assign(t,mapping.get(t.id)||slots[t.id])
+  }
+ }
+ state.layoutVersion=2
+}
+function deal(level){
+ let a=[]
+ if(level===1){
+  for(let id=0;id<9;id++)a.push({id,x:1.5+id%3,y:1.5+Math.floor(id/3),z:0})
+ }else a=secondBoard()
  // Build a legal sequence by removing only exposed tiles.
  let free=[],below=[],blocked=[],order=[]
  for(const t of a){
@@ -250,7 +269,7 @@ function deal(level){
   }
  }
  order.forEach((t,i)=>t.k=seq[i])
- return {level,a,tray:[],total:a.length,nextId:0,stash:[],out:1,undo:1,mix:1,revive:3,reviveVersion:2,prev:null,solution:order.map(t=>t.id)}
+ return {level,layoutVersion:2,a,tray:[],total:a.length,nextId:0,stash:[],out:1,undo:1,mix:1,revive:3,reviveVersion:2,prev:null,solution:order.map(t=>t.id)}
 }
 </script><script>// Stream the full recording. Web Audio still handles short tile effects.
 const track=new Audio()
@@ -303,10 +322,7 @@ window.addEventListener('pagehide',pauseMusic)
 window.addEventListener('pageshow',()=>{if(started)wakeMusic()})
 </script><script>let s,key='reef-v3'
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
-if(s?.level===2){
- staggerBoard(s.a)
- if(s.prev?.a)staggerBoard(s.prev.a)
-}
+if(s?.level===2&&s.layoutVersion!==2)migrateBoard(s)
 // Old saves had one life. Preserve whether it was spent.
 if(s&&!s.reviveVersion){s.revive+=2;s.reviveVersion=2}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
