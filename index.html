@@ -68,9 +68,11 @@ header h1{flex:1;text-align:center}
 .slot{position:relative}
 .piece{position:absolute;inset:0;display:grid;place-items:center;border-radius:21%;pointer-events:none}
 .piece.fx{position:fixed;inset:auto}
+#board .tile:active,#stash button:active{transform:none}
+#board .tile,#stash button{-webkit-touch-callout:none}
 @media(prefers-reduced-motion:no-preference){
- #board .tile:enabled,#stash button{transition:transform 90ms ease-out}
- #board .tile:active:enabled,#stash button:active{transform:translateY(1px) scale(.95)}
+ #board .tile:enabled,#stash button{transition:transform 185ms cubic-bezier(.22,1.65,.4,1)}
+ #board .tile.held:enabled,#stash button.held{transform:translateY(5%) scale(1.055,.84);transition:transform 105ms cubic-bezier(.25,.8,.3,1.3)}
 }
 
 #stash.rows{display:grid;grid-template-columns:auto repeat(6,auto);row-gap:7px}
@@ -498,10 +500,9 @@ function glide(from,to,flight,pressed=false){
  function frame(offset,dx,dy,sx,sy,tilt=0){
   frames.push({offset,transform:'translate3d('+dx+'px,'+dy+'px,0) rotate('+tilt+'deg) scale('+sx+','+sy+')'})
  }
- const start=pressed ? .17 : 0
+ const start=pressed ? .10 : 0
  if(pressed){
-  frame(0,x,y,scale,scale)
-  frame(.095,x,y+from.height*.07,scale*1.09,scale*.84)
+  frame(0,x,y,scale,from.height/to.height)
  }
  for(let i=0;i<=20;i++){
   const t=i/20,u=t*t*(3-2*t),arc=4*u*(1-u)
@@ -569,18 +570,55 @@ function animateMove({source,dest,match,before,cleared,moved,revealed}){
  if(s.tray.length===6)$('tray').animate([0,-2,2,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:180,delay:impact})
  if(!$('cover').hidden)$('cover').animate([{opacity:0},{opacity:1}],{delay:duration+(match?135:0),duration:180,fill:'backwards'})
 }
-// Touch events identify each finger separately, including simultaneous taps.
+// Capture each finger independently. Leaving the original bounds cancels permanently.
 function bindCards(area){
- function pick(target){
-  const button=target.closest('button[data-id]')
-  if(!button||button.disabled||!$('cover').hidden||area.closest('[inert]'))return
-  take(Number(button.dataset.id))
+ const active=new Map()
+ function available(button){
+  return button && !button.disabled && $('cover').hidden && !area.closest('[inert]')
  }
- area.addEventListener('touchstart',event=>{
-  if(event.cancelable)event.preventDefault()
-  for(const touch of event.changedTouches)pick(touch.target)
- },{passive:false})
- area.addEventListener('click',event=>pick(event.target))
+ function inside(rect,e){
+  return e.clientX>=rect.left && e.clientX<=rect.right &&
+         e.clientY>=rect.top && e.clientY<=rect.bottom
+ }
+ function release(id){
+  const press=active.get(id)
+  if(!press)return
+  active.delete(id)
+  press.button.classList.remove('held')
+  return press
+ }
+ function cancelAll(){
+  for(const id of active.keys())release(id)
+ }
+ area.addEventListener('pointerdown',e=>{
+  const button=e.target.closest('button[data-id]')
+  if(e.button!==0||!available(button)||button.classList.contains('held'))return
+  area.setPointerCapture(e.pointerId)
+  active.set(e.pointerId,{button,rect:button.getBoundingClientRect()})
+  button.classList.add('held')
+ })
+ area.addEventListener('pointermove',e=>{
+  const press=active.get(e.pointerId)
+  if(press&&!inside(press.rect,e))release(e.pointerId)
+ })
+ area.addEventListener('pointerup',e=>{
+  const press=release(e.pointerId)
+  if(!press||!inside(press.rect,e))return
+  const button=press.button
+  if(area.contains(button)&&available(button))take(Number(button.dataset.id))
+ })
+ for(const type of ['pointercancel','lostpointercapture']){
+  area.addEventListener(type,e=>release(e.pointerId))
+ }
+ window.addEventListener('blur',cancelAll)
+ window.addEventListener('resize',cancelAll)
+ document.addEventListener('visibilitychange',cancelAll)
+ area.addEventListener('contextmenu',e=>e.preventDefault())
+ area.addEventListener('click',e=>{
+  if(e.detail!==0)return
+  const button=e.target.closest('button[data-id]')
+  if(available(button))take(Number(button.dataset.id))
+ })
 }
 bindCards($('board'))
 bindCards($('stash'))
