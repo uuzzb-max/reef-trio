@@ -431,9 +431,34 @@ function park(power){
  render(power==='revive'?'复活成功，剩余 '+s.revive+' 次复活机会':'点击暂存牌，可重新放入收集槽')
 }
 $('out').onclick=()=>park('out')
+let hapticLabel
+function pulseCard(){
+ try{
+  if(typeof navigator.vibrate==='function'){
+   navigator.vibrate(14)
+   return
+  }
+  if(!('switch' in HTMLInputElement.prototype))return
+  if(!hapticLabel){
+   hapticLabel=document.createElement('label')
+   hapticLabel.setAttribute('aria-hidden','true')
+   hapticLabel.style.cssText='position:fixed;left:-100px;top:0;opacity:0;pointer-events:none'
+   const control=document.createElement('input')
+   control.type='checkbox'
+   control.setAttribute('switch','')
+   control.tabIndex=-1
+   hapticLabel.append(control)
+   document.body.append(hapticLabel)
+  }
+  hapticLabel.click()
+ }catch{
+  // Optional hardware feedback must never interrupt a move.
+ }
+}
 function take(id){
  let t=(id<0?s.stash:s.a).find(u=>u.id===id)
  if(!t||(id>=0&&!open(s.a,t))||s.tray.length>=7)return
+ pulseCard()
  const node=document.querySelector('[data-id="'+id+'"]')
  const move={id,node,source:node.getBoundingClientRect(),revealed:[],moved:[],
   before:new Map([...$('tray').querySelectorAll('.piece')].map(el=>[el,el.getBoundingClientRect()]))}
@@ -463,36 +488,50 @@ function piece(k){
 }
 
 // Sample a shallow curve. The card lifts, accelerates, and brakes before landing.
-function glide(from,to,flight){
+function glide(from,to,flight,pressed=false){
  const x=from.left-to.left+(from.width-to.width)/2
  const y=from.top-to.top+(from.height-to.height)/2
  const scale=from.width/to.width
  const lift=flight?Math.min(40,Math.hypot(x,y)*.12):0
  const bend=flight?Math.min(20,Math.abs(y)*.06)*Math.sign(x):0
  const frames=[]
+ function frame(offset,dx,dy,sx,sy,tilt=0){
+  frames.push({offset,transform:'translate3d('+dx+'px,'+dy+'px,0) rotate('+tilt+'deg) scale('+sx+','+sy+')'})
+ }
+ const start=pressed ? .17 : 0
+ if(pressed){
+  frame(0,x,y,scale,scale)
+  frame(.095,x,y+from.height*.07,scale*1.09,scale*.84)
+ }
  for(let i=0;i<=20;i++){
   const t=i/20,u=t*t*(3-2*t),arc=4*u*(1-u)
-  const dx=x*(1-u)-bend*arc,dy=y*(1-u)-lift*arc
-  const zoom=scale+(1-scale)*u+(flight ? .065 : 0)*arc
-  const tilt=flight?-Math.sign(x)*4*arc:0
-  frames.push({transform:'translate3d('+dx+'px,'+dy+'px,0) rotate('+tilt+'deg) scale('+zoom+')',offset:t*.8})
+  const spring=pressed ? Math.pow(1-t,4) : 0
+  const zoom=scale+(1-scale)*u+(flight ? .07 : 0)*arc
+  const stretch=.12*spring+(flight ? .055 : 0)*arc
+  frame(start+t*(.68-start),x*(1-u)-bend*arc,y*(1-u)-lift*arc-5*spring,
+   zoom/(1+stretch),zoom*(1+stretch),flight ? -Math.sign(x)*6*arc : 0)
  }
- frames.push({transform:'translateY(1px) scale(1.025,.965)',offset:.86},
-  {transform:'translateY(-1px) scale(.995,1.012)',offset:.94},{transform:'none',offset:1})
+ if(flight){
+  frame(.735,0,to.height*.065,1.13,.84)
+  frame(.81,0,-to.height*.055,.94,1.09)
+  frame(.88,0,1,1.045,.96)
+  frame(.945,0,-.5,.985,1.02)
+ }
+ frame(1,0,0,1,1)
  return frames
 }
 function animateMove({source,dest,match,before,cleared,moved,revealed}){
  if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){chime(match);return}
  const rects=[...$('tray').children].map(el=>el.getBoundingClientRect())
  const end=rects[dest],center=rects[dest-1]
- const duration=Math.round(225+Math.min(145,Math.hypot(source.x-end.x,source.y-end.y)*.27))
- const impact=duration*.8
+ const duration=Math.round(335+Math.min(110,Math.hypot(source.x-end.x,source.y-end.y)*.27))
+ const impact=duration*.68
  chime(match,impact/1000)
  for(const {el,i,from} of moved){
   const flying=from===source||Math.abs(from.top-rects[i].top)>12
   el.getAnimations().forEach(a=>a.cancel())
   el.style.zIndex=flying?'3':'1'
-  const anim=el.animate(glide(from,rects[i],flying),{
+  const anim=el.animate(glide(from,rects[i],flying,from===source),{
    duration:flying?duration:185,delay:flying?0:match?impact+80:impact*.22,fill:'backwards'})
   anim.onfinish=()=>el.style.zIndex=''
  }
@@ -508,7 +547,7 @@ function animateMove({source,dest,match,before,cleared,moved,revealed}){
    const target=rects[dest-2+j],from=before.get(el)||source
    el.getAnimations().forEach(a=>a.cancel())
    el.style.zIndex=''
-   const frames=glide(from,target,Math.abs(from.top-target.top)>10)
+   const frames=glide(from,target,from===source||Math.abs(from.top-target.top)>10,from===source)
    const total=duration+135
    for(const f of frames)f.offset*=duration/total
    frames.push({transform:'scale(1.09)',offset:(duration+32)/total,easing:'ease-in'},
