@@ -180,6 +180,8 @@ const open=(a,t)=>!a.some(u=>u.z>t.z&&Math.abs(u.x-t.x)<1&&Math.abs(u.y-t.y)<1)
 function staggerBoard(cards){
  for(const card of cards){
   const {x,y,z}=card
+  // Layer 14 starts on half rows. Align layer 13 to whole rows, including saved deals.
+  if(z===13)card.y=Math.ceil(y)
   if(z===15&&(x===2.5||x===3.5)){
    // Restore the continuous lower grid in saved games.
    Object.assign(card,{x:x-.5,y:y-.5,z:14})
