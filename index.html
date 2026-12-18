@@ -434,10 +434,10 @@ function park(power){
 }
 $('out').onclick=()=>park('out')
 let hapticLabel
-function pulseCard(){
+function pulseCard(ms=14){
  try{
   if(typeof navigator.vibrate==='function'){
-   navigator.vibrate(14)
+   navigator.vibrate(ms)
    return
   }
   if(!('switch' in HTMLInputElement.prototype))return
@@ -521,8 +521,18 @@ function glide(from,to,flight,pressed=false){
  frame(1,0,0,1,1)
  return frames
 }
+function pulseMatch(delay){
+ const round=s
+ setTimeout(()=>{
+  if(s===round&&!document.hidden)pulseCard(36)
+ },delay)
+}
 function animateMove({source,dest,match,before,cleared,moved,revealed}){
- if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){chime(match);return}
+ if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  chime(match)
+  if(match)pulseMatch(65)
+  return
+ }
  const rects=[...$('tray').children].map(el=>el.getBoundingClientRect())
  const end=rects[dest],center=rects[dest-1]
  const duration=Math.round(335+Math.min(110,Math.hypot(source.x-end.x,source.y-end.y)*.27))
@@ -544,6 +554,7 @@ function animateMove({source,dest,match,before,cleared,moved,revealed}){
   anim.onfinish=anim.oncancel=()=>el.remove()
  }
  if(match){
+  pulseMatch(duration+65)
   cleared.forEach((el,j)=>{
    const target=rects[dest-2+j],from=before.get(el)||source
    el.getAnimations().forEach(a=>a.cancel())
