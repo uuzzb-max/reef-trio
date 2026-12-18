@@ -80,9 +80,6 @@ article input:focus{outline:2px solid #12627b;outline-offset:1px}
 article small{display:block;margin-top:12px;font-weight:500;color:#934925}
 #cover.quiz{align-items:start;padding-top:calc(env(safe-area-inset-top) + 10px)}
 @media(max-height:600px){#stash.rows button{width:28px}#stash.rows{gap:5px}}
-#board .tile{-webkit-touch-callout:none}
-#board.peeking .tile:enabled:not(.blind){opacity:0}
-#board.peeking .tile:disabled:not(.blind) .face{position:static!important;width:94%!important;height:94%!important;opacity:1!important}
 </style>
 <main><header><button aria-label="重开" id="reset"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1yb3RhdGUtY2N3IgogIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICB3aWR0aD0iMjQiCiAgaGVpZ2h0PSIyNCIKICB2aWV3Qm94PSIwIDAgMjQgMjQiCiAgZmlsbD0ibm9uZSIKICBzdHJva2U9ImN1cnJlbnRDb2xvciIKICBzdHJva2Utd2lkdGg9IjIiCiAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogIHN0cm9rZS1saW5lam9pbj0icm91bmQiCj4KICA8cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4IiAvPgogIDxwYXRoIGQ9Ik0zIDN2NWg1IiAvPgo8L3N2Zz4K"></button><h1>羊了个羊</h1><button id="sound"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS12b2x1bWUtMiIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTExIDQuNzAyYS43MDUuNzA1IDAgMCAwLTEuMjAzLS40OThMNi40MTMgNy41ODdBMS40IDEuNCAwIDAgMSA1LjQxNiA4SDNhMSAxIDAgMCAwLTEgMXY2YTEgMSAwIDAgMCAxIDFoMi40MTZhMS40IDEuNCAwIDAgMSAuOTk3LjQxM2wzLjM4MyAzLjM4NEEuNzA1LjcwNSAwIDAgMCAxMSAxOS4yOTh6IiAvPgogIDxwYXRoIGQ9Ik0xNiA5YTUgNSAwIDAgMSAwIDYiIC8+CiAgPHBhdGggZD0iTTE5LjM2NCAxOC4zNjRhOSA5IDAgMCAwIDAtMTIuNzI4IiAvPgo8L3N2Zz4K"><img hidden src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS12b2x1bWUteCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPHBhdGggZD0iTTExIDQuNzAyYS43LjcgMCAwIDAtMS4yMDMtLjQ5OEw2LjQxMyA3LjU4N0ExLjQgMS40IDAgMCAxIDUuNDE2IDhIM2ExIDEgMCAwIDAtMSAxdjZhMSAxIDAgMCAwIDEgMWgyLjQxNmExLjQgMS40IDAgMCAxIC45OTcuNDEzbDMuMzgzIDMuMzg0QS43LjcgMCAwIDAgMTEgMTkuMjk4eiIgLz4KICA8cGF0aCBkPSJtMTYuNSAxNC41IDUtNSIgLz4KICA8cGF0aCBkPSJtMTYuNSA5LjUgNSA1IiAvPgo8L3N2Zz4K"></button><button id="help" aria-label="玩法"><img src="data:image/svg+xml;base64,PCEtLSBAbGljZW5zZSBsdWNpZGUtc3RhdGljIHYxLjkyLjAgLSBJU0MgLS0+CjxzdmcKICBjbGFzcz0ibHVjaWRlIGx1Y2lkZS1jaXJjbGUtaGVscCIKICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgd2lkdGg9IjI0IgogIGhlaWdodD0iMjQiCiAgdmlld0JveD0iMCAwIDI0IDI0IgogIGZpbGw9Im5vbmUiCiAgc3Ryb2tlPSJjdXJyZW50Q29sb3IiCiAgc3Ryb2tlLXdpZHRoPSIyIgogIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICBzdHJva2UtbGluZWpvaW49InJvdW5kIgo+CiAgPGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiIC8+CiAgPHBhdGggZD0iTTkgOS41YTMgMi41IDAgMCAxIDYgMGMwIDItMiAyLTMgMy41IiAvPgogIDxwYXRoIGQ9Ik0xMiAxN2guMDEiIC8+Cjwvc3ZnPgo="></button></header>
 <section><span id="stage"></span><progress id="bar"></progress><span id="score"></span></section>
@@ -322,31 +319,12 @@ function modal(title,body,items){
 const back=['继续游戏',()=>{}],retry=()=>start(s.level)
 $('reset').onclick=()=>modal('重新发牌？','本关的进度将清空，道具次数会恢复。',[['重玩本关',retry],back])
 $('help').onclick=()=>modal('怎么玩？','点亮色牌放进下方七格槽。相同的三张会自动消除，搬开上层牌就能解锁下层。槽满就输了。<br><br>移出将槽内最左三张放在暂存区，点击可取回。撤回可还原上一步取牌。洗牌只打乱场上图案。每种道具每关一次。<br><br>每关可复活三次，每次暂存三张。第一次直接复活，后两次答对才能复活，答错本局结束。',[back])
-// Fit the real face into the unobstructed half or quarter of a covered tile.
-function fitCoveredFaces(cards){
- const nodes=$('board').children
- const zones=[[0,0,2],[1,0,2],[0,0,1],[0,1,1],[0,0,0],[1,0,0],[0,1,0],[1,1,0]]
- cards.forEach((card,i)=>{
-  if(card.blind)return
-  const face=nodes[i].querySelector('.face')
-  face.removeAttribute('style')
-  if(!nodes[i].disabled)return
-  const above=cards.filter(t=>!open([t],card))
-  for(const [x,y,axis] of zones){
-   const w=axis===1?1:.5,h=axis===2?1:.5
-   const left=card.x+x/2,top=card.y+y/2
-   if(above.some(t=>t.x<left+w&&t.x+1>left&&t.y<top+h&&t.y+1>top))continue
-   Object.assign(face.style,{position:'absolute',left:(x*50+1)+'%',top:(y*50+1)+'%',width:(w*100-2)+'%',height:(h*100-2)+'%',opacity:'.92'})
-   break
-  }
- })
-}
 function render(msg='点击亮色牌，凑齐三张就消除',move=null){
  let {a,tray,total,level}=s
  $('stage').textContent='第 '+level+' / 2 关'
  $('bar').max=total;$('bar').value=total-a.length-tray.length-s.stash.length
  $('score').textContent=$('bar').value+' / '+total
- $('msg').textContent=level===2&&msg.startsWith('点击亮色')?'轻点取牌，按住亮牌查看下层':msg
+ $('msg').textContent=msg
  $('board').classList.toggle('easy',level===1)
  $('tray').classList.toggle('warn',tray.length===6)
  const pos=(v,n)=>level===1?37.5+(v-2.5)*28:(v+.015)*100/n
@@ -368,7 +346,6 @@ function render(msg='点击亮色牌，凑齐三张就消除',move=null){
   const hidden=t.blind&&!exposed
   return '<button aria-label="'+(hidden?'暗牌':names[t.k])+'" class="tile '+(t.blind?'blind':'')+'" style="left:'+pos(t.x,7)+'%;top:'+pos(t.y,9)+'%;z-index:'+t.z+'" data-id="'+t.id+'" '+(exposed?'':'disabled')+'>'+(hidden?'':icon(t.k))+'</button>'
  }).join('')
- if(level===2)fitCoveredFaces(a)
  const rack=$('tray')
  if(!move){
   rack.innerHTML=Array.from({length:7},(_,i)=>'<div class="slot"></div>').join('')
@@ -535,35 +512,7 @@ function animateMove({source,dest,match,before,cleared,moved,revealed}){
  if(s.tray.length===6)$('tray').animate([0,-2,2,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:180,delay:impact})
  if(!$('cover').hidden)$('cover').animate([{opacity:0},{opacity:1}],{delay:duration+(match?135:0),duration:180,fill:'backwards'})
 }
-let holdTimer,peeking=false,skipTap=false
-const field=$('board')
-function endPeek(){
- clearTimeout(holdTimer)
- if(peeking){
-  field.classList.remove('peeking')
-  peeking=false
- }
-}
-field.addEventListener('pointerdown',e=>{
- if(!e.isPrimary)return
- endPeek()
- skipTap=false
- const tile=e.target.closest('.tile:enabled:not(.blind)')
- if(s.level!==2||!tile)return
- holdTimer=setTimeout(()=>{
-  peeking=skipTap=true
-  field.classList.add('peeking')
- },260)
-})
-window.addEventListener('pointerup',endPeek)
-window.addEventListener('pointercancel',endPeek)
-window.addEventListener('blur',endPeek)
-field.oncontextmenu=e=>e.preventDefault()
-field.onclick=e=>{
- if(skipTap){skipTap=false;return}
- const tile=e.target.closest('button')
- if(tile)take(+tile.dataset.id)
-}
+$('board').onclick=e=>{let b=e.target.closest('button');if(b)take(+b.dataset.id)}
 function undo(){if(!s.undo||!s.prev)return;Object.assign(s,s.prev);s.prev=null;s.undo--;render('已撤回上一步')}
 $('undo').onclick=undo
 $('mix').onclick=async()=>{
